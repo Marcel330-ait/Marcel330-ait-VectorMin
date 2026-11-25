@@ -156,7 +156,7 @@ h2 {
 }
 
 .tool-grid {
-  align-items: stretch;
+  align-items: flex-start;
 }
 
 .panel {
@@ -168,6 +168,9 @@ h2 {
   flex: 0 0 320px;
   padding: 18px;
   border-right: 1px solid var(--line);
+  max-height: calc(100vh - 148px);
+  overflow: auto;
+  scrollbar-width: thin;
 }
 
 .upload-zone {
@@ -195,6 +198,31 @@ h2 {
   opacity: 0;
   pointer-events: none;
 }
+
+.upload-zone:focus-within, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.control-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.color-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.color-presets button { flex: 1; min-width: 30px; min-height: 32px; padding: 3px; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 5px; font-size: 0.78rem; }
+.color-presets button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: white; }
+select:disabled { opacity: 0.55; }
+.addon-panel { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.addon-panel summary { cursor: pointer; font-weight: 750; }
+.addon-panel summary span { color: var(--green); }
+.addon-upload { display: inline-flex; margin-top: 12px; align-items: center; min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+.addon-upload input { width: 1px; height: 1px; opacity: 0; position: absolute; }
+.addon-upload:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+.addon-example { display: inline-block; color: var(--green); margin: 10px 0 0 6px; font-size: 0.78rem; }
+.addon-list { padding-left: 18px; font-size: 0.78rem; line-height: 1.5; overflow-wrap: anywhere; }
 
 .upload-icon {
   display: grid;
@@ -302,12 +330,19 @@ input[type="range"] {
   width: 100%;
   min-width: 0;
   padding: 18px;
+  position: sticky;
+  top: 0;
 }
+
+.preview-toolbar { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+.preview-toolbar select { width: auto; min-height: 34px; font-size: 0.8rem; }
+.preview-toolbar span { margin-left: auto; }
 
 .preview-card {
   display: flex;
   min-width: 0;
-  min-height: 640px;
+  height: min(72vh, 760px);
+  min-height: 440px;
   flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -348,6 +383,11 @@ canvas,
   background-size: 20px 20px;
 }
 
+.svg-preview[aria-busy="true"] { opacity: 0.5; }
+.svg-preview img { width: 88%; height: 88%; object-fit: contain; min-width: 0; min-height: 0; }
+[data-preview="light"] canvas, [data-preview="light"] .svg-preview { background: #fff; }
+[data-preview="dark"] canvas, [data-preview="dark"] .svg-preview { background: #202625; }
+
 canvas {
   display: block;
 }
@@ -355,7 +395,7 @@ canvas {
 .svg-preview {
   display: grid;
   place-items: center;
-  padding: 18px;
+  padding: 0;
   overflow: auto;
 }
 
@@ -386,10 +426,13 @@ canvas {
     flex-basis: auto;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    max-height: none;
+    overflow: visible;
   }
 
   .preview-stage {
     grid-template-columns: 1fr;
+    position: static;
   }
 
   .preview-card {

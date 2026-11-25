@@ -38,8 +38,8 @@
             <div class="control-group">
               <label for="modeSelect">模式 / Mode</label>
               <select id="modeSelect">
-                <option value="logo">Logo / 图标 Icon</option>
                 <option value="color">彩色块面 / Color blocks</option>
+                <option value="logo">Logo / 图标 Icon</option>
                 <option value="mono">黑白线稿 / Monochrome</option>
               </select>
             </div>
@@ -51,23 +51,79 @@
                 <option value="fast">快速 / Fast</option>
                 <option value="high">高清 / High</option>
                 <option value="ultra">超清但慢 / Ultra, slower</option>
-                <option value="fidelity">保真 / Fidelity, largest</option>
+                <option value="fidelity">64 色保真 / Fidelity 64</option>
+                <option value="comic">漫画插画 / Comic & illustration</option>
                 <option value="custom">自定义 / Custom</option>
               </select>
             </div>
 
             <div class="control-row">
-              <label for="colorsRange">颜色数量 / Colors <output id="colorsOutput">6</output></label>
-              <input id="colorsRange" type="range" min="2" max="32" value="6" />
+              <label for="colorsRange">颜色数量 / Colors <output id="colorsOutput">16</output></label>
+              <input id="colorsRange" type="range" min="2" max="64" value="16" aria-describedby="colorsHint" />
+              <div class="color-presets" role="group" aria-label="常用颜色数量 / Color counts">
+                <button type="button" data-colors="8">8</button>
+                <button type="button" data-colors="16">16</button>
+                <button type="button" data-colors="24">24</button>
+                <button type="button" data-colors="32">32</button>
+                <button type="button" data-colors="42">42</button>
+                <button type="button" data-colors="52">52</button>
+                <button type="button" data-colors="64">64</button>
+              </div>
+              <p class="control-hint" id="colorsHint">所有彩色模式均支持 2–64 色。More colors preserve detail and increase SVG size.</p>
             </div>
 
             <div class="control-group">
-              <label for="edgeSelect">边缘辅助 / Edge assist</label>
+              <label for="engineSelect">描摹引擎 / Tracing engine</label>
+              <select id="engineSelect">
+                <option value="native">VectorMint · 轮廓 / Contours</option>
+                <option value="imagetracer">ImageTracerJS · 曲线 / Curves</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="quantizerSelect">颜色量化 / Color palette</label>
+              <select id="quantizerSelect">
+                <option value="oklab">Oklab K-means · 感知保真</option>
+                <option value="rgb">RGB K-means · RGB 聚类</option>
+                <option value="median-cut">Median cut · 中位切分</option>
+                <option value="octree">Octree · 八叉树</option>
+                <option value="popularity">Popularity · 高频颜色</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="edgeSelect">去噪边缘保护 / Denoise edge protection</label>
               <select id="edgeSelect">
                 <option value="none">关闭 / Off</option>
                 <option value="sobel">Sobel 轮廓 / Sobel contours</option>
                 <option value="canny">Canny-lite 清晰边缘 / Canny-lite edges</option>
+                <option value="scharr">Scharr 轮廓 / Scharr contours</option>
+                <option value="prewitt">Prewitt 轮廓 / Prewitt contours</option>
               </select>
+            </div>
+
+            <div class="control-group">
+              <label for="simplifierSelect">路径简化 / Path reduction</label>
+              <select id="simplifierSelect" aria-describedby="simplifierHint">
+                <option value="rdp">Ramer–Douglas–Peucker</option>
+                <option value="visvalingam">Visvalingam–Whyatt</option>
+                <option value="radial">Radial distance · 径向距离</option>
+                <option value="none">仅合并共线点 / Collinear only</option>
+              </select>
+              <p class="control-hint" id="simplifierHint">用于 VectorMint 轮廓；ImageTracerJS 使用自身曲线拟合。Native contours only; ImageTracerJS fits its own curves.</p>
+            </div>
+
+            <div class="control-group">
+              <label for="sharpenSelect">锐化 / Sharpening</label>
+              <select id="sharpenSelect">
+                <option value="none">关闭 / Off</option>
+                <option value="unsharp">Unsharp mask · 反遮罩锐化</option>
+                <option value="laplacian">Laplacian · 拉普拉斯锐化</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="sharpenRange">锐化强度 / Amount <output id="sharpenOutput">0.5</output></label>
+              <input id="sharpenRange" type="range" min="0" max="2" step="0.1" value="0.5" />
             </div>
 
             <div class="control-row">
@@ -86,19 +142,27 @@
             </div>
 
             <label class="switch-row">
-              <input id="backgroundToggle" type="checkbox" checked />
-              <span>移除边缘背景色 / Remove edge background</span>
+              <input id="backgroundToggle" type="checkbox" />
+              <span>移除边缘相连背景 / Remove connected background</span>
             </label>
 
             <label class="switch-row">
               <input id="curveToggle" type="checkbox" checked />
-              <span>曲线拟合 / Curve fitting</span>
+              <span>原生曲线拟合 / Native curve fitting</span>
             </label>
 
             <div class="stats" aria-live="polite">
               <div>
                 <span>状态 / Status</span>
                 <strong id="statusText">等待图片 / Waiting</strong>
+              </div>
+              <div>
+                <span>调色板 / Palette</span>
+                <strong id="paletteCount">0</strong>
+              </div>
+              <div>
+                <span>耗时 / Time</span>
+                <strong id="elapsedTime">—</strong>
               </div>
               <div>
                 <span>路径 / Paths</span>
@@ -110,10 +174,29 @@
               </div>
             </div>
 
+            <details class="addon-panel">
+              <summary>扩展工具 / Add-ons <span id="addonCount">0</span></summary>
+              <p class="control-hint">加载本地 JS 算法，仅本次会话生效。只加载你信任的文件；代码可以访问图片和网络。Load trusted JavaScript only: add-ons can access images and the network.</p>
+              <label class="addon-upload">加载 JS / Load JS<input id="addonInput" type="file" accept=".js,text/javascript,application/javascript" multiple /></label>
+              <a class="addon-example" href="./examples/contrast-plugin.js" download>下载插件示例 / Example</a>
+              <p id="addonStatus" class="control-hint" role="status"></p>
+              <ul id="addonList" class="addon-list"></ul>
+              <button id="clearAddonsButton" type="button" class="text-button" disabled>移除扩展 / Remove add-ons</button>
+            </details>
+
             <p class="limit-note">保护限制 / Safety limit: 最大 750MB 文件或 8000 万像素。Images over 750MB or 80MP should be resized first.</p>
           </aside>
 
           <section class="preview-stage" aria-label="Previews">
+            <div class="preview-toolbar">
+              <label for="previewBackground">预览底色 / Preview background</label>
+              <select id="previewBackground">
+                <option value="checker">透明棋盘 / Checkerboard</option>
+                <option value="light">白色 / White</option>
+                <option value="dark">深色 / Dark</option>
+              </select>
+              <span>仅影响预览 / Preview only</span>
+            </div>
             <div class="preview-card">
               <div class="preview-head">
                 <h2>原图 / Source</h2>
@@ -141,6 +224,13 @@
       </section>
     </main>
 
+    <script src="./vendor/imagetracer_v1.2.6.js"></script>
+    <script src="./core/color.js"></script>
+    <script src="./core/trace.js"></script>
+    <script src="./core/filters.js"></script>
+    <script src="./core/plugins.js"></script>
+    <script src="./core/pipeline.js"></script>
     <script src="./app.js"></script>
+    <script src="./ui.js"></script>
   </body>
 </html>
